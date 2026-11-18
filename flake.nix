@@ -27,10 +27,7 @@
       });
 
       checks = forAllSystems (system:
-        let pkgs = pkgsFor system;
-        in pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
-          outcome-report = import ./nix/tests/outcome-report.nix { inherit pkgs; };
-        });
+        import ./nix/checks.nix { pkgs = pkgsFor system; });
 
       devShells = forAllSystems (system: let
         pkgs = pkgsFor system;
