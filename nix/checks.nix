@@ -1,4 +1,4 @@
-# The flake's checks, named as policy/project/policy.cue requires them.
+# The flake's checks, named as policy/project/policy.cue and its floor require them.
 { pkgs }:
 let
   inherit (pkgs) lib reel-life;
@@ -24,12 +24,27 @@ let
       touch $out
     '';
   };
+
+  # The floor's prettier check, restated here because the platform offers no
+  # shared definition of it. Its source is the repository's Markdown alone.
+  prose-format = pkgs.runCommand "reel-life-prose-format" {
+    src = lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.fileFilter (file: file.hasExt "md") ../.;
+    };
+    nativeBuildInputs = [ pkgs.prettier ];
+  } ''
+    cd $src
+    prettier --prose-wrap always --print-width 100 --embedded-language-formatting off --check .
+    touch $out
+  '';
 in
 {
   build = reel-life;
   go-test = makeTarget "go-test" "test";
   go-vet = makeTarget "go-vet" "vet";
   eval = makeTarget "eval" "eval";
+  inherit prose-format;
 }
 // lib.optionalAttrs pkgs.stdenv.isLinux {
   outcome-report = import ./tests/outcome-report.nix { inherit pkgs; };

@@ -1,6 +1,7 @@
 # Google Chat setup
 
-reel-life sends messages to Google Chat via incoming webhooks. This guide walks you through creating a webhook and configuring reel-life to use it.
+reel-life sends messages to Google Chat via incoming webhooks. This guide walks you through creating
+a webhook and configuring reel-life to use it.
 
 ## Step 1: Create or choose a Google Chat space
 
@@ -58,7 +59,8 @@ curl -X POST \
   -d '{"text": "Hello from reel-life setup test!"}'
 ```
 
-You should see the message appear in your Google Chat space within a few seconds. The response from the API looks like:
+You should see the message appear in your Google Chat space within a few seconds. The response from
+the API looks like:
 
 ```json
 {
@@ -68,15 +70,19 @@ You should see the message appear in your Google Chat space within a few seconds
 }
 ```
 
-If you get an error, double-check that you copied the full webhook URL including the `key` and `token` parameters.
+If you get an error, double-check that you copied the full webhook URL including the `key` and
+`token` parameters.
 
 ## How reel-life uses the webhook
 
 reel-life sends two types of messages:
 
-**Health alerts** (from the monitor): These are posted as threaded messages with a `sonarr-health` thread key. All health alerts are grouped into the same thread in your space, keeping your main chat clean.
+**Health alerts** (from the monitor): These are posted as threaded messages with a `sonarr-health`
+thread key. All health alerts are grouped into the same thread in your space, keeping your main chat
+clean.
 
 Example alert:
+
 ```
 ⚠️ Sonarr Health Alert
 
@@ -84,25 +90,34 @@ Example alert:
 • [error] DownloadClientCheck: No download client is available
 ```
 
-**Agent responses** (from user requests): When the bidirectional webhook is implemented, agent responses will be sent as replies to the requesting message.
+**Agent responses** (from user requests): When the bidirectional webhook is implemented, agent
+responses will be sent as replies to the requesting message.
 
 ## Bidirectional webhooks (not yet implemented)
 
-Currently, reel-life can only **send** messages to Google Chat. Receiving messages from users (so they can ask questions like "search for Breaking Bad") requires setting up a Google Chat app, which involves:
+Currently, reel-life can only **send** messages to Google Chat. Receiving messages from users (so
+they can ask questions like "search for Breaking Bad") requires setting up a Google Chat app, which
+involves:
 
 - Creating a Google Cloud project
 - Enabling the Google Chat API
 - Configuring an HTTP endpoint for Google Chat to call
 - Publishing the app to your workspace
 
-This is on the roadmap but not yet implemented. For now, the monitor's proactive health alerts are the primary interaction mode.
+This is on the roadmap but not yet implemented. For now, the monitor's proactive health alerts are
+the primary interaction mode.
 
 ## Troubleshooting
 
-**"401 Unauthorized" or "403 Forbidden"**: The webhook URL is invalid or expired. Create a new webhook in the space settings.
+**"401 Unauthorized" or "403 Forbidden"**: The webhook URL is invalid or expired. Create a new
+webhook in the space settings.
 
-**"404 Not Found"**: The space may have been deleted, or the URL is malformed. Check that the full URL was copied correctly.
+**"404 Not Found"**: The space may have been deleted, or the URL is malformed. Check that the full
+URL was copied correctly.
 
-**Messages not appearing**: Check that the webhook is still listed in the space's Apps & integrations settings. Webhooks can be removed by space admins.
+**Messages not appearing**: Check that the webhook is still listed in the space's Apps &
+integrations settings. Webhooks can be removed by space admins.
 
-**Rate limits**: Google Chat webhooks have a rate limit of roughly 1 message per second per webhook. The reel-life monitor sends at most one message per health check interval (default 5 minutes), so this shouldn't be an issue.
+**Rate limits**: Google Chat webhooks have a rate limit of roughly 1 message per second per webhook.
+The reel-life monitor sends at most one message per health check interval (default 5 minutes), so
+this shouldn't be an issue.

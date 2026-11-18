@@ -24,7 +24,8 @@ export SONARR_API_KEY=your-key
 export GOOGLE_CHAT_WEBHOOK_URL=your-webhook-url
 ```
 
-For NixOS deployments, check that your `environmentFiles` path is correct and the agenix secret has been decrypted:
+For NixOS deployments, check that your `environmentFiles` path is correct and the agenix secret has
+been decrypted:
 
 ```bash
 # Check the secret file exists and is readable by the service
@@ -54,7 +55,8 @@ For Docker, make sure the volume mount is correct:
 docker run -v $(pwd)/config.yaml:/config.yaml:ro reel-life -config /config.yaml
 ```
 
-The NixOS module generates the config file automatically — you shouldn't see this error with the NixOS deployment.
+The NixOS module generates the config file automatically — you shouldn't see this error with the
+NixOS deployment.
 
 ---
 
@@ -69,9 +71,12 @@ level=ERROR msg="monitor: health check failed" error="Get \"http://localhost:898
 **Possible causes:**
 
 1. **Sonarr isn't running**: Check with `systemctl status sonarr` or `docker ps | grep sonarr`
-2. **Wrong port**: Sonarr's default is 8989, but it can be configured differently. Check Sonarr's config.
-3. **Wrong host**: If reel-life runs in Docker and Sonarr is on the host, use `host.docker.internal` instead of `localhost`. If both are in Docker, use the container name.
-4. **Firewall**: On the same host this is unlikely, but for remote Sonarr instances check that the port is open.
+2. **Wrong port**: Sonarr's default is 8989, but it can be configured differently. Check Sonarr's
+   config.
+3. **Wrong host**: If reel-life runs in Docker and Sonarr is on the host, use `host.docker.internal`
+   instead of `localhost`. If both are in Docker, use the container name.
+4. **Firewall**: On the same host this is unlikely, but for remote Sonarr instances check that the
+   port is open.
 
 **Debugging:**
 
@@ -121,7 +126,8 @@ sudo cat /run/agenix/reel-life-env | grep SONARR_API_KEY
 
 The webhook URL is invalid or has been revoked.
 
-**Fix:** Create a new webhook in the Google Chat space settings. See [Google Chat setup](google-chat-setup.md#step-2-create-an-incoming-webhook).
+**Fix:** Create a new webhook in the Google Chat space settings. See
+[Google Chat setup](google-chat-setup.md#step-2-create-an-incoming-webhook).
 
 ### 404 errors
 
@@ -144,6 +150,7 @@ curl -X POST "$GOOGLE_CHAT_WEBHOOK_URL" \
 ```
 
 If the curl succeeds but reel-life messages don't appear, check that:
+
 - The `GOOGLE_CHAT_WEBHOOK_URL` environment variable is set correctly for the reel-life process
 - There are no extra quotes or whitespace in the URL
 
@@ -154,8 +161,11 @@ If the curl succeeds but reel-life messages don't appear, check that:
 **Possible causes:**
 
 1. **Monitor is disabled**: Check your config has `monitor.enabled: true`
-2. **No health issues**: The monitor only sends alerts when Sonarr reports problems. If Sonarr is healthy, there's nothing to alert about.
-3. **Issues already reported**: The monitor deduplicates — it only alerts on *new* issues. If the issue was already reported and hasn't resolved, it won't send again. Restart reel-life to reset the deduplication state.
+2. **No health issues**: The monitor only sends alerts when Sonarr reports problems. If Sonarr is
+   healthy, there's nothing to alert about.
+3. **Issues already reported**: The monitor deduplicates — it only alerts on _new_ issues. If the
+   issue was already reported and hasn't resolved, it won't send again. Restart reel-life to reset
+   the deduplication state.
 4. **Webhook errors**: Check the logs for webhook-related errors (see above).
 
 **Debugging:**
@@ -179,12 +189,12 @@ reel-life uses structured logging via Go's `slog` package.
 
 ### Log levels
 
-| Level | What it shows |
-|-------|--------------|
-| `debug` | Detailed internal state, API request/response details |
-| `info` | Normal operations: startup, health checks, messages sent |
-| `warn` | Recoverable issues: transient API errors, unexpected responses |
-| `error` | Failures: can't reach Sonarr, webhook errors, config problems |
+| Level   | What it shows                                                  |
+| ------- | -------------------------------------------------------------- |
+| `debug` | Detailed internal state, API request/response details          |
+| `info`  | Normal operations: startup, health checks, messages sent       |
+| `warn`  | Recoverable issues: transient API errors, unexpected responses |
+| `error` | Failures: can't reach Sonarr, webhook errors, config problems  |
 
 Set the level in config:
 
@@ -204,12 +214,14 @@ services.reel-life.logLevel = "debug";
 Two formats are available:
 
 **text** (default) — human-readable, good for `journalctl`:
+
 ```
 level=INFO msg="monitor: checking health"
 level=INFO msg="monitor: 0 new issues"
 ```
 
 **json** — machine-parseable, good for log aggregation:
+
 ```json
 {"level":"INFO","msg":"monitor: checking health"}
 ```
@@ -239,13 +251,16 @@ docker logs --since 1h reel-life
 
 The `ANTHROPIC_API_KEY` is invalid or expired.
 
-**Fix:** Check your key at [console.anthropic.com](https://console.anthropic.com/). Generate a new one if needed.
+**Fix:** Check your key at [console.anthropic.com](https://console.anthropic.com/). Generate a new
+one if needed.
 
 ### Rate limiting
 
-If you see `429` errors, you're hitting Anthropic's rate limits. This is unlikely with normal usage but could happen if many users are sending requests simultaneously.
+If you see `429` errors, you're hitting Anthropic's rate limits. This is unlikely with normal usage
+but could happen if many users are sending requests simultaneously.
 
-**Fix:** The agent will retry automatically on transient errors. If it persists, check your Anthropic plan's rate limits.
+**Fix:** The agent will retry automatically on transient errors. If it persists, check your
+Anthropic plan's rate limits.
 
 ### Model not available
 
@@ -255,4 +270,6 @@ If you configured a model that doesn't exist or isn't available on your plan:
 level=ERROR msg="agent error" error="model not found: ..."
 ```
 
-**Fix:** Use a valid model name. The default `claude-sonnet-4-5-20250929` should work for all plans. Check available models in the [Anthropic docs](https://docs.anthropic.com/en/docs/about-claude/models).
+**Fix:** Use a valid model name. The default `claude-sonnet-4-5-20250929` should work for all plans.
+Check available models in the
+[Anthropic docs](https://docs.anthropic.com/en/docs/about-claude/models).

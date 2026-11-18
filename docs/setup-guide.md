@@ -12,7 +12,8 @@ Before you start, you'll need:
 
 ## Method 1: NixOS service
 
-The recommended deployment method for NixOS hosts. This runs reel-life as a hardened systemd service with secrets managed by agenix.
+The recommended deployment method for NixOS hosts. This runs reel-life as a hardened systemd service
+with secrets managed by agenix.
 
 ### Step 1: Add reel-life to your flake inputs
 
@@ -42,7 +43,8 @@ In your system flake (`flake.nix`), add reel-life as an input:
 
 ### Step 2: Create agenix secrets
 
-reel-life needs three secrets. The easiest approach is a single environment file containing all of them.
+reel-life needs three secrets. The easiest approach is a single environment file containing all of
+them.
 
 Create the secret source file:
 
@@ -113,19 +115,19 @@ In your host's NixOS configuration:
 
 The full set of options:
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `enable` | bool | `false` | Enable the reel-life service |
-| `package` | package | `pkgs.reel-life` | The reel-life package to use |
-| `sonarrUrl` | string | `"http://localhost:8989"` | Sonarr base URL |
-| `chatBackend` | string | `"googlechat"` | Chat backend |
-| `agentModel` | string | `"claude-sonnet-4-5-20250929"` | Claude model for the agent |
-| `agentMaxTokens` | int | `4096` | Max tokens for agent responses |
-| `monitorEnabled` | bool | `true` | Enable health monitor |
-| `monitorInterval` | string | `"5m"` | Health check polling interval |
-| `logLevel` | string | `"info"` | Log level: debug, info, warn, error |
-| `logFormat` | string | `"text"` | Log format: text or json |
-| `environmentFiles` | list of paths | `[]` | Paths to env files with secrets |
+| Option             | Type          | Default                        | Description                         |
+| ------------------ | ------------- | ------------------------------ | ----------------------------------- |
+| `enable`           | bool          | `false`                        | Enable the reel-life service        |
+| `package`          | package       | `pkgs.reel-life`               | The reel-life package to use        |
+| `sonarrUrl`        | string        | `"http://localhost:8989"`      | Sonarr base URL                     |
+| `chatBackend`      | string        | `"googlechat"`                 | Chat backend                        |
+| `agentModel`       | string        | `"claude-sonnet-4-5-20250929"` | Claude model for the agent          |
+| `agentMaxTokens`   | int           | `4096`                         | Max tokens for agent responses      |
+| `monitorEnabled`   | bool          | `true`                         | Enable health monitor               |
+| `monitorInterval`  | string        | `"5m"`                         | Health check polling interval       |
+| `logLevel`         | string        | `"info"`                       | Log level: debug, info, warn, error |
+| `logFormat`        | string        | `"text"`                       | Log format: text or json            |
+| `environmentFiles` | list of paths | `[]`                           | Paths to env files with secrets     |
 
 ### Step 4: Deploy
 
@@ -187,7 +189,8 @@ cd reel-life
 docker build -t reel-life .
 ```
 
-The image uses a multi-stage build: Go compilation in an Alpine builder, runtime on `distroless/static-debian12:nonroot`. The final image is minimal and runs as non-root.
+The image uses a multi-stage build: Go compilation in an Alpine builder, runtime on
+`distroless/static-debian12:nonroot`. The final image is minimal and runs as non-root.
 
 ### Step 2: Create config.yaml
 
@@ -209,7 +212,8 @@ monitor:
   interval: 5m
 ```
 
-If Sonarr is on the same Docker network, use its container name instead (e.g., `http://sonarr:8989`).
+If Sonarr is on the same Docker network, use its container name instead (e.g.,
+`http://sonarr:8989`).
 
 ### Step 3: Run
 

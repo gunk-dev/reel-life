@@ -6,7 +6,8 @@ This guide walks you through setting up reel-life with Telegram as the chat back
 
 1. Open Telegram and search for [@BotFather](https://t.me/botfather).
 2. Send `/newbot` and follow the prompts to choose a name and username.
-3. BotFather will give you an API token like `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`. Save this — it's your `TELEGRAM_BOT_TOKEN`.
+3. BotFather will give you an API token like `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`. Save this
+   — it's your `TELEGRAM_BOT_TOKEN`.
 
 ## 2. Find your Telegram user ID
 
@@ -15,7 +16,8 @@ Your user ID is needed for the allowlist so only you can interact with the bot.
 1. Search for [@userinfobot](https://t.me/userinfobot) on Telegram.
 2. Send it any message — it will reply with your user ID (a numeric value like `123456789`).
 
-Alternatively, forward a message from yourself to [@JsonDumpBot](https://t.me/JsonDumpBot) and look for the `from.id` field.
+Alternatively, forward a message from yourself to [@JsonDumpBot](https://t.me/JsonDumpBot) and look
+for the `from.id` field.
 
 ## 3. Configure reel-life
 
@@ -38,9 +40,12 @@ The bot token should always be provided via environment variable, never in the c
 
 ### Chat ID
 
-If you set `telegram_chat_id: 0`, the bot will automatically capture the chat ID from the first message it receives. This is the simplest setup for personal use.
+If you set `telegram_chat_id: 0`, the bot will automatically capture the chat ID from the first
+message it receives. This is the simplest setup for personal use.
 
-If you want proactive monitor alerts to work immediately (before sending your first message), set the chat ID explicitly. You can find it by sending a message to your bot and checking the logs — the auto-captured ID will be logged.
+If you want proactive monitor alerts to work immediately (before sending your first message), set
+the chat ID explicitly. You can find it by sending a message to your bot and checking the logs — the
+auto-captured ID will be logged.
 
 ## 4. Test the connection
 

@@ -1,12 +1,15 @@
 # reel-life
 
-An AI-powered media curation agent for home media servers. reel-life connects Claude to your *arr stack (Sonarr, Radarr, Prowlarr, Overseerr) and communicates through Telegram or Google Chat. It handles natural language requests, proactively monitors service health, and learns your preferences over time through a persistent notebook.
+An AI-powered media curation agent for home media servers. reel-life connects Claude to your \*arr
+stack (Sonarr, Radarr, Prowlarr, Overseerr) and communicates through Telegram or Google Chat. It
+handles natural language requests, proactively monitors service health, and learns your preferences
+over time through a persistent notebook.
 
-The product mission, measurable outcomes, runtime autonomy limits, and the
-human approval boundary for self-improvement are defined in
-[Mission, outcomes, and autonomy](docs/mission-and-autonomy.md).
+The product mission, measurable outcomes, runtime autonomy limits, and the human approval boundary
+for self-improvement are defined in [Mission, outcomes, and autonomy](docs/mission-and-autonomy.md).
 
-Claude operates as a constrained agent: it can only call a defined set of media API tools. No filesystem access, no shell commands, no arbitrary network calls.
+Claude operates as a constrained agent: it can only call a defined set of media API tools. No
+filesystem access, no shell commands, no arbitrary network calls.
 
 ## Architecture
 
@@ -29,25 +32,31 @@ Claude operates as a constrained agent: it can only call a defined set of media 
 
 ## Features
 
-- **Natural language**: "search for Breaking Bad", "what's downloading?", "add that movie", "approve the pending request"
-- **Full *arr stack**: Sonarr (TV), Radarr (movies), Prowlarr (indexers), Overseerr (requests)
-- **Proactive monitoring**: Automatic alerts for health issues, failed downloads, and indexer problems
-- **Verified remediation**: Optional allowlisted recovery of failed Sonarr downloads with bounded attempts, blocklisting, and post-action verification
-- **Conversation history**: Sliding window per chat — the agent remembers context within a conversation
-- **Persistent notebook**: Pinned notes (always in context) and reference notes (on-demand lookup) that persist across restarts
-- **Constrained**: The agent can only call defined media API tools — no filesystem, no shell, no arbitrary network
+- **Natural language**: "search for Breaking Bad", "what's downloading?", "add that movie", "approve
+  the pending request"
+- **Full \*arr stack**: Sonarr (TV), Radarr (movies), Prowlarr (indexers), Overseerr (requests)
+- **Proactive monitoring**: Automatic alerts for health issues, failed downloads, and indexer
+  problems
+- **Verified remediation**: Optional allowlisted recovery of failed Sonarr downloads with bounded
+  attempts, blocklisting, and post-action verification
+- **Conversation history**: Sliding window per chat — the agent remembers context within a
+  conversation
+- **Persistent notebook**: Pinned notes (always in context) and reference notes (on-demand lookup)
+  that persist across restarts
+- **Constrained**: The agent can only call defined media API tools — no filesystem, no shell, no
+  arbitrary network
 - **Chat backends**: Telegram (bidirectional, recommended) and Google Chat (webhook or Chat API)
 - **NixOS module**: Declarative deployment with systemd hardening, agenix secrets, and sandboxing
 
 ## Agent tools
 
-| Integration | Tools |
-|-------------|-------|
-| **Sonarr** | `search_series`, `add_series`, `get_queue`, `get_history`, `check_health`, `remove_failed` |
-| **Radarr** | `search_movies`, `add_movie`, `get_movie_queue`, `get_movie_history`, `check_movie_health`, `remove_failed_movie` |
-| **Prowlarr** | `list_indexers`, `test_indexer`, `get_indexer_stats`, `check_indexer_health`, `search_indexers` |
-| **Overseerr** | `list_requests`, `approve_request`, `decline_request`, `get_request_count`, `search_media` |
-| **Notebook** | `notebook_write`, `notebook_read`, `notebook_list`, `notebook_delete` |
+| Integration   | Tools                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Sonarr**    | `search_series`, `add_series`, `get_queue`, `get_history`, `check_health`, `remove_failed`                        |
+| **Radarr**    | `search_movies`, `add_movie`, `get_movie_queue`, `get_movie_history`, `check_movie_health`, `remove_failed_movie` |
+| **Prowlarr**  | `list_indexers`, `test_indexer`, `get_indexer_stats`, `check_indexer_health`, `search_indexers`                   |
+| **Overseerr** | `list_requests`, `approve_request`, `decline_request`, `get_request_count`, `search_media`                        |
+| **Notebook**  | `notebook_write`, `notebook_read`, `notebook_list`, `notebook_delete`                                             |
 
 ## Quick start
 
@@ -61,7 +70,8 @@ export TELEGRAM_BOT_TOKEN=your-bot-token
 ./reel-life -config config.yaml
 ```
 
-Set `chat.backend: telegram` in your config and add your Telegram user ID to `telegram_allowed_users`. See the [Telegram setup guide](docs/telegram-setup.md) for details.
+Set `chat.backend: telegram` in your config and add your Telegram user ID to
+`telegram_allowed_users`. See the [Telegram setup guide](docs/telegram-setup.md) for details.
 
 ### NixOS service
 
@@ -135,14 +145,14 @@ log:
 
 Secrets via environment variables:
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `ANTHROPIC_API_KEY` | Yes | Claude API key |
-| `SONARR_API_KEY` | Yes | Sonarr API key |
-| `TELEGRAM_BOT_TOKEN` | Telegram | Bot token from @BotFather |
-| `RADARR_API_KEY` | No | Radarr API key (enables Radarr tools) |
-| `PROWLARR_API_KEY` | No | Prowlarr API key (enables Prowlarr tools) |
-| `OVERSEERR_API_KEY` | No | Overseerr API key (enables Overseerr tools) |
+| Variable             | Required | Description                                 |
+| -------------------- | -------- | ------------------------------------------- |
+| `ANTHROPIC_API_KEY`  | Yes      | Claude API key                              |
+| `SONARR_API_KEY`     | Yes      | Sonarr API key                              |
+| `TELEGRAM_BOT_TOKEN` | Telegram | Bot token from @BotFather                   |
+| `RADARR_API_KEY`     | No       | Radarr API key (enables Radarr tools)       |
+| `PROWLARR_API_KEY`   | No       | Prowlarr API key (enables Prowlarr tools)   |
+| `OVERSEERR_API_KEY`  | No       | Overseerr API key (enables Overseerr tools) |
 
 URL overrides: `SONARR_URL`, `RADARR_URL`, `PROWLARR_URL`, `OVERSEERR_URL`.
 
@@ -156,10 +166,10 @@ URL overrides: `SONARR_URL`, `RADARR_URL`, `PROWLARR_URL`, `OVERSEERR_URL`.
 
 ## Development
 
-On NixOS, set `services.reel-life.outcomeReportUsers = [ "patrick" ];` to
-allow named users to run `sudo -n reel-life-outcomes`. This fixed command emits
-only aggregate counters and timestamps from the configured evidence ledger;
-it does not grant raw-ledger access. See [outcome reporting](docs/outcome-reporting.md).
+On NixOS, set `services.reel-life.outcomeReportUsers = [ "patrick" ];` to allow named users to run
+`sudo -n reel-life-outcomes`. This fixed command emits only aggregate counters and timestamps from
+the configured evidence ledger; it does not grant raw-ledger access. See
+[outcome reporting](docs/outcome-reporting.md).
 
 ```bash
 nix develop       # enter dev shell
@@ -168,6 +178,6 @@ go build ./...    # verify compilation
 go vet ./...      # lint
 ```
 
-Ask “Why hasn't this episode arrived?” for an evidence-based diagnosis, followed
-by an explicitly requested single-episode search if appropriate. See
+Ask “Why hasn't this episode arrived?” for an evidence-based diagnosis, followed by an explicitly
+requested single-episode search if appropriate. See
 [episode investigation](docs/episode-investigation.md) for behavior and limits.
