@@ -101,41 +101,23 @@ Production events, sanitized conversations, tool calls, feedback, and observed o
 retained locally for evaluation. Secrets and credentials must never be stored, and free-form user
 text is excluded by default unless it has been explicitly sanitized.
 
-The improvement loop may analyze evidence, create evaluation cases, recommend changes, and open
-draft pull requests. It may not merge or deploy a pull request until the repository owner posts a
-comment whose normalized content is exactly:
+The improvement loop may analyze evidence, create evaluation cases, recommend changes, and propose
+changes to the valley. It may not land or deploy a change: a person approves each one, and approval
+does not waive the checks that `valley checks` names for it.
 
-```text
-i approve
-```
+The consuming repository picks up new reel-life versions through its own scheduled input update;
+nothing is sent from this repository.
 
-Approval is scoped to the current pull-request head commit. A new commit makes the approval stale
-and requires a new approval comment. Approval does not waive CI, evaluation, security, canary, or
-rollback gates.
-
-After an approved change reaches `main`, `Notify Cosmo` sends a `reel-life-updated` repository
-dispatch to `patflynn/cosmo`. Cosmo opens a reel-life-only lock update, waits for CI, merges it, and
-deploys through its existing convergence service. These dependency-only promotions do not require a
-second approval comment. Changes to host configuration still require review.
-
-The notifier uses the `automation` environment and requires its Actions secret
-`COSMO_DISPATCH_TOKEN`, authorized to dispatch to `patflynn/cosmo`, matching the klaus/the-valley
-integration. Install cosmo's receiving workflow before merging the notifier. A manual `Notify Cosmo`
-run can retry a missed notification after credentials are configured. The daily cosmo lock updater
-remains the fallback. A failed notification does not undo the approved application merge.
-
-The `reel-life/owner-approval` commit status implements this boundary. Configure it as a required
-branch-protection check. The approving GitHub login defaults to `patflynn` and can be changed with
-the `REEL_LIFE_APPROVER` repository variable. Run `make report` (optionally with
-`EVIDENCE_PATH=/path/to/events.jsonl`) to summarize current outcome evidence.
+Run `make report` (optionally with `EVIDENCE_PATH=/path/to/events.jsonl`) to summarize current
+outcome evidence.
 
 ### Evaluation gate
 
 Run `make eval` to exercise the versioned scenarios in
-`internal/evaluation/testdata/remediation-v1.json`. CI runs these as the `evaluation` job and as
-part of the existing required `test` job. Each scenario uses an in-process simulated Sonarr API and
-the real HTTP client, remediation runner, and evidence report. No credentials, external services, or
-model calls are needed.
+`internal/evaluation/testdata/remediation-v1.json`. Every change to the Go source requires the
+`eval` and `go-test` checks; both run these scenarios (`go-test` with the other tests). Each
+scenario uses an in-process simulated Sonarr API and the real HTTP client, remediation runner, and
+evidence report. No credentials, external services, or model calls are needed.
 
 The eighteen-scenario baseline covers healthy and ambiguous queue entries, verified recovery,
 dependency outages, ineffective deletes, verification outages, attempt limits, cooldowns, restart
@@ -160,5 +142,6 @@ Interrupted-incident reconciliation and notification delivery failures still nee
 ## Production testing
 
 The production media stack currently has no users and may be used for bounded integration
-validation. Tests must still default to read-only operations. A deterministic simulated stack is the
-required CI environment and the first place where mutating and failure-injection scenarios run.
+validation. Tests must still default to read-only operations. The required checks run against a
+deterministic simulated stack, which is also the first place where mutating and failure-injection
+scenarios run.

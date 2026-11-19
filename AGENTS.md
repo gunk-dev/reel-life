@@ -20,6 +20,13 @@ go test ./...
 go vet ./...
 ```
 
+## Checks
+
+The repository's home is the valley host (`origin`); never push to the read-only `github` mirror.
+Changes are proposed to the valley and a person approves them. List the checks a change requires
+with `valley checks --names origin/main HEAD`, then build each one with
+`nix build .#checks.x86_64-linux.<name>`.
+
 ## Run
 
 ```bash

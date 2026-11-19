@@ -70,4 +70,4 @@ project: {
 
 // What no class above covers falls to the floor's `unclassified` rule and
 // requires prose-format alone: the Dockerfile, the example configuration,
-// assets/, and editor, agent and CI settings, files no check reads.
+// assets/, and editor and agent settings, files no check reads.

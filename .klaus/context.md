@@ -25,13 +25,15 @@ health/queue issues and pushes proactive alerts to the chat backend.
 
 ## Entry points
 
-- `cmd/reel-life/main.go` — the only binary. Loads config, wires the \*arr clients, chat notifier,
+- `cmd/reel-life/main.go` — the service. Loads config, wires the \*arr clients, chat notifier,
   optional notebook + weather, conversation-history store, rate limiter, monitor loop, Telegram
   listener, and an HTTP server exposing `GET /healthz` and `POST /webhook` (Google Chat events).
+- `cmd/reel-life-report/main.go` — summarizes the evidence ledger into aggregate outcome counts
+  (`make report`).
 
 ## Layout
 
-- `cmd/reel-life/` — main entrypoint.
+- `cmd/reel-life/` — main entrypoint; `cmd/reel-life-report/` — outcome summary.
 - `internal/config/` — YAML config loader with env-var overrides for secrets (`config.go`,
   `config_test.go`).
 - `internal/chat/` — chat adapters: `google.go` (webhook), `google_app.go` (Chat API with
@@ -48,20 +50,29 @@ health/queue issues and pushes proactive alerts to the chat backend.
   the `Notifier`.
 - `internal/notebook/` — file-backed JSON notebook (pinned + reference notes) exposed to the agent
   as `notebook_*` tools.
+- `internal/events/` — durable, redacted evidence ledger of product outcomes.
+- `internal/remediation/` — allowlisted, deterministic recovery policies with restart recovery and
+  reconciliation.
+- `internal/investigation/` — read-only episode diagnoses from Sonarr evidence.
+- `internal/evaluation/` — outcome report and the frozen remediation scenarios
+  (`testdata/remediation-v1.json`, run by `make eval`).
+- `internal/simarr/` — deterministic in-process Sonarr API for integration tests.
 - `internal/weather/` — optional Open-Meteo-style weather client; injected into the agent when a
   `location` is configured.
-- `docs/` — setup guides: `setup-guide.md`, `telegram-setup.md`, `google-chat-setup.md`,
-  `sonarr-setup.md`, `troubleshooting.md`.
-- `nix/` — `package.nix` and `module.nix` (NixOS service with systemd hardening; surface documented
-  in README).
+- `docs/` — setup guides (`setup-guide.md`, `telegram-setup.md`, `google-chat-setup.md`,
+  `sonarr-setup.md`, `troubleshooting.md`), product and autonomy policy (`mission-and-autonomy.md`),
+  and feature notes (`episode-investigation.md`, `outcome-reporting.md`, `development-handoff.md`).
+- `nix/` — `package.nix`, `module.nix` (NixOS service with systemd hardening; surface documented in
+  README), and `checks.nix` with `tests/` (the flake checks).
+- `policy/` — the project's verification policy (`project/policy.cue`), its readers
+  (`read/read.cue`), and the owning valley (`valley`).
 - `assets/` — `avatar.png` only.
-- `.github/workflows/ci.yml` — CI workflow.
 - Top-level files: `config.yaml.example`, `dev.yaml` (local dev config), `.env.example`,
   `Dockerfile`, `Makefile`, `flake.nix`, `flake.lock`.
 
 ## Build, test, run
 
-Per `Makefile`, `CLAUDE.md`, and `README.md`:
+Per `Makefile`, `AGENTS.md`, and `README.md`:
 
 ```bash
 # Build the binary
@@ -92,14 +103,22 @@ Required env vars (`README.md` table, enforced in `cmd/reel-life/main.go`):
 The binary takes one flag: `-config <path>` (defaults to `config.yaml`). HTTP listen port comes from
 `server.port` in config.
 
+## Changes and checks
+
+The repository's home is the valley host (`origin`); a `github` remote, if present, is a read-only
+mirror. Changes are proposed to the valley and a person approves them. The checks are the flake
+checks in `nix/checks.nix`, and `policy/project/policy.cue` decides which ones a change requires.
+List them with `valley checks --names origin/main HEAD` and build each one with
+`nix build .#checks.x86_64-linux.<name>`.
+
 ## Conventions
 
-Verified from the code and `CLAUDE.md`:
+Verified from the code and `AGENTS.md`:
 
 - **Secrets via env vars only.** `config.yaml` carries URLs and behavior; API keys/tokens are read
   from the environment (see `internal/config/config.go` and `cmd/reel-life/main.go`).
 - **HTTP clients are real, not mocked.** Tests use `net/http/httptest` to stand up fake \*arr /
-  Telegram / Chat servers. There are no interface-mocked HTTP clients (per `CLAUDE.md` testing
+  Telegram / Chat servers. There are no interface-mocked HTTP clients (per `AGENTS.md` testing
   conventions and confirmed by `*_test.go` files).
 - **Each \*arr integration follows the same shape:** an interface + HTTP implementation in
   `internal/<svc>/client.go`, DTOs in `types.go`, tool schemas in `internal/agent/tools_<svc>.go`,
@@ -137,5 +156,5 @@ At runtime the binary talks to:
   or the Google Chat REST API via OAuth2 service-account JWT.
 - Open-Meteo-style weather service via `internal/weather` when a `location` is configured.
 
-No database, queue, or other persistent backing store: state lives in JSON files (`notebook.json`,
-`history.json`) on the local filesystem.
+No database, queue, or other persistent backing store: state lives in files on the local filesystem
+(`notebook.json`, `history.json`, and the `events.jsonl` evidence ledger).
