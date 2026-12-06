@@ -117,7 +117,7 @@ chat:
   # telegram_admin_chat_id: 0  # separate chat for health alerts (0 = use main chat)
 
 agent:
-  model: claude-sonnet-4-5-20250929
+  model: claude-sonnet-5-5
   max_tokens: 4096
   history_size: 40  # conversation turns per chat (0 = disabled)
   history_path: /var/lib/reel-life/history.json  # persist between restarts

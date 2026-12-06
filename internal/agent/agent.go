@@ -205,6 +205,15 @@ func (a *Agent) Process(ctx context.Context, userMessage string, history []Turn)
 	reqID := requestID(ctx)
 	sysPrompt := a.buildSystemPrompt(ctx)
 
+	// Sonnet 5.5 defaults to adaptive thinking. Keep chat responses within the
+	// configured output budget while preserving thinking blocks between tools.
+	var requestOptions []option.RequestOption
+	if a.model == "claude-sonnet-5-5" {
+		requestOptions = []option.RequestOption{
+			option.WithJSONSet("thinking", map[string]string{"type": "between_tools"}),
+			option.WithJSONSet("output_config", map[string]string{"effort": "medium"}),
+		}
+	}
 	for round := range maxToolRounds {
 		resp, err := a.client.Messages.New(ctx, anthropic.MessageNewParams{
 			Model:     anthropic.Model(a.model),
@@ -214,7 +223,7 @@ func (a *Agent) Process(ctx context.Context, userMessage string, history []Turn)
 			},
 			Messages: messages,
 			Tools:    tools,
-		})
+		}, requestOptions...)
 		if err != nil {
 			return "", fmt.Errorf("claude API call: %w", err)
 		}

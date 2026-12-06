@@ -270,6 +270,6 @@ If you configured a model that doesn't exist or isn't available on your plan:
 level=ERROR msg="agent error" error="model not found: ..."
 ```
 
-**Fix:** Use a valid model name. The default `claude-sonnet-4-5-20250929` should work for all plans.
-Check available models in the
+**Fix:** Use a valid model name. The default `claude-sonnet-5-5` requires access through your
+Anthropic API account. Check available models in the
 [Anthropic docs](https://docs.anthropic.com/en/docs/about-claude/models).

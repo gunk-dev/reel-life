@@ -115,19 +115,19 @@ In your host's NixOS configuration:
 
 The full set of options:
 
-| Option             | Type          | Default                        | Description                         |
-| ------------------ | ------------- | ------------------------------ | ----------------------------------- |
-| `enable`           | bool          | `false`                        | Enable the reel-life service        |
-| `package`          | package       | `pkgs.reel-life`               | The reel-life package to use        |
-| `sonarrUrl`        | string        | `"http://localhost:8989"`      | Sonarr base URL                     |
-| `chatBackend`      | string        | `"googlechat"`                 | Chat backend                        |
-| `agentModel`       | string        | `"claude-sonnet-4-5-20250929"` | Claude model for the agent          |
-| `agentMaxTokens`   | int           | `4096`                         | Max tokens for agent responses      |
-| `monitorEnabled`   | bool          | `true`                         | Enable health monitor               |
-| `monitorInterval`  | string        | `"5m"`                         | Health check polling interval       |
-| `logLevel`         | string        | `"info"`                       | Log level: debug, info, warn, error |
-| `logFormat`        | string        | `"text"`                       | Log format: text or json            |
-| `environmentFiles` | list of paths | `[]`                           | Paths to env files with secrets     |
+| Option             | Type          | Default                   | Description                         |
+| ------------------ | ------------- | ------------------------- | ----------------------------------- |
+| `enable`           | bool          | `false`                   | Enable the reel-life service        |
+| `package`          | package       | `pkgs.reel-life`          | The reel-life package to use        |
+| `sonarrUrl`        | string        | `"http://localhost:8989"` | Sonarr base URL                     |
+| `chatBackend`      | string        | `"googlechat"`            | Chat backend                        |
+| `agentModel`       | string        | `"claude-sonnet-5-5"`     | Claude model for the agent          |
+| `agentMaxTokens`   | int           | `4096`                    | Max tokens for agent responses      |
+| `monitorEnabled`   | bool          | `true`                    | Enable health monitor               |
+| `monitorInterval`  | string        | `"5m"`                    | Health check polling interval       |
+| `logLevel`         | string        | `"info"`                  | Log level: debug, info, warn, error |
+| `logFormat`        | string        | `"text"`                  | Log format: text or json            |
+| `environmentFiles` | list of paths | `[]`                      | Paths to env files with secrets     |
 
 ### Step 4: Deploy
 

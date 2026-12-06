@@ -115,7 +115,7 @@ type LogConfig struct {
 func Load(path string) (*Config, error) {
 	cfg := &Config{
 		Agent: AgentConfig{
-			Model:       "claude-sonnet-4-5-20250929",
+			Model:       "claude-sonnet-5-5",
 			MaxTokens:   4096,
 			HistorySize: 40,
 		},

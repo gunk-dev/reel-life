@@ -14,7 +14,7 @@ sonarr:
 chat:
   webhook_url: https://chat.googleapis.com/v1/spaces/test/messages?key=k&token=t
 agent:
-  model: claude-sonnet-4-5-20250929
+  model: claude-sonnet-5-5
   max_tokens: 2048
 monitor:
   enabled: true
@@ -57,8 +57,8 @@ chat:
 		t.Fatalf("Load() error: %v", err)
 	}
 
-	if cfg.Agent.Model != "claude-sonnet-4-5-20250929" {
-		t.Errorf("default Agent.Model = %q, want claude-sonnet-4-5-20250929", cfg.Agent.Model)
+	if cfg.Agent.Model != "claude-sonnet-5-5" {
+		t.Errorf("default Agent.Model = %q, want claude-sonnet-5-5", cfg.Agent.Model)
 	}
 	if cfg.Agent.MaxTokens != 4096 {
 		t.Errorf("default Agent.MaxTokens = %d, want 4096", cfg.Agent.MaxTokens)

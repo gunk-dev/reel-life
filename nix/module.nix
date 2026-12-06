@@ -86,7 +86,7 @@ in
 
     agentModel = lib.mkOption {
       type = lib.types.str;
-      default = "claude-sonnet-4-5-20250929";
+      default = "claude-sonnet-5-5";
       description = "Claude model to use for the agent";
     };
 
