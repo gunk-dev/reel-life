@@ -1,6 +1,9 @@
 package evaluation
 
-import "time"
+import (
+	"github.com/patflynn/reel-life/internal/modelstatus"
+	"time"
+)
 
 // Summary is the public outcome report. Its fixed fields contain only counts
 // and parsed timestamps, plus allowlisted failure categories: no names, IDs,
@@ -9,6 +12,7 @@ import "time"
 type Summary struct {
 	ReconciliationAbsent  int            `json:"reconciliation_absent"`
 	ReconciliationPresent int            `json:"reconciliation_present"`
+	Model                 ModelHealth    `json:"model"`
 	Monitor               MonitorHealth  `json:"monitor"`
 	ToolFailureKinds      map[string]int `json:"tool_failure_kinds"`
 	GeneratedAt           time.Time      `json:"generated_at"`
@@ -28,6 +32,7 @@ type Summary struct {
 
 func (r Report) Summary(sourceBytes int64, now time.Time) Summary {
 	s := Summary{
+		Model:                r.Model,
 		ReconciliationAbsent: r.ReconciliationAbsent, ReconciliationPresent: r.ReconciliationPresent,
 		Monitor: r.Monitor, ToolFailureKinds: make(map[string]int),
 		GeneratedAt: now.UTC(), SourceBytes: sourceBytes,
@@ -36,6 +41,10 @@ func (r Report) Summary(sourceBytes int64, now time.Time) Summary {
 		DetectionFailures: r.DetectionFailures, ActionFailures: r.ActionFailures,
 		RemediationsDetected: r.RemediationsDetected, RemediationsResolved: r.RemediationsResolved,
 		RemediationsEscalated: r.RemediationsEscalated,
+	}
+	s.Model.FailureKinds = make(map[string]int)
+	for kind, count := range r.Model.FailureKinds {
+		s.Model.FailureKinds[modelstatus.Normalize(kind)] += count
 	}
 	for kind, count := range r.ToolFailureKinds {
 		s.ToolFailureKinds[safeFailureKind(kind)] += count
@@ -78,4 +87,13 @@ func safeFailureKind(kind string) string {
 	default:
 		return "unknown"
 	}
+}
+
+// ModelHealth counts completed model requests, not tool executions or whole chats.
+type ModelHealth struct {
+	Succeeded       int            `json:"succeeded"`
+	Failed          int            `json:"failed"`
+	LastSucceededAt *time.Time     `json:"last_succeeded_at,omitempty"`
+	LastFailedAt    *time.Time     `json:"last_failed_at,omitempty"`
+	FailureKinds    map[string]int `json:"failure_kinds"`
 }

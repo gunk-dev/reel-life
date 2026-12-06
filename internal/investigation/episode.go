@@ -25,6 +25,7 @@ type Finding struct {
 	NextAction  string `json:"next_action"`
 }
 type Result struct {
+	Progress         string                 `json:"progress"`
 	SeriesID         int                    `json:"series_id"`
 	Episode          sonarr.Episode         `json:"episode"`
 	CheckedAt        time.Time              `json:"checked_at"`
@@ -41,6 +42,15 @@ type Result struct {
 // Episode validates identity before correlating evidence. History is a bounded
 // recent global sample, never proof that an episode has no older history.
 func Episode(ctx context.Context, c Client, seriesID, episodeID int, now time.Time) (Result, error) {
+	return inspect(ctx, c, seriesID, episodeID, now, true)
+}
+
+// Progress checks file, queue and recent history without contacting indexers.
+func Progress(ctx context.Context, c Client, seriesID, episodeID int, now time.Time) (Result, error) {
+	return inspect(ctx, c, seriesID, episodeID, now, false)
+}
+
+func inspect(ctx context.Context, c Client, seriesID, episodeID int, now time.Time, search bool) (Result, error) {
 	r := Result{SeriesID: seriesID, CheckedAt: now.UTC(), Sources: map[string]string{}, Limitations: []string{
 		"Evidence is collected sequentially, not as an atomic snapshot.",
 		"History covers at most the 100 most recent global records; missing matches do not mean no past activity.",
@@ -135,7 +145,7 @@ func Episode(ctx context.Context, c Client, seriesID, episodeID int, now time.Ti
 		r.Limitations = append(r.Limitations, "Recent history could not be read; past download/import activity is unknown.")
 	}
 	r.Sources["releases"] = "skipped"
-	if !r.Episode.HasFile && airErr == nil && !air.After(now) && r.Sources["queue"] == "succeeded" && len(r.Queue) == 0 && !ambiguous {
+	if search && !r.Episode.HasFile && airErr == nil && !air.After(now) && r.Sources["queue"] == "succeeded" && len(r.Queue) == 0 && !ambiguous {
 		releases, err := c.ManualSearch(ctx, episodeID)
 		r.Sources["releases"] = "failed"
 		if err != nil {
@@ -161,6 +171,16 @@ func Episode(ctx context.Context, c Client, seriesID, episodeID int, now time.Ti
 				add("releases_available", "Sonarr returned releases without rejection reasons, but the episode has no file or matching queue entry.", "Offer a search for this episode only; run it only when the user explicitly requests it.")
 			}
 		}
+	}
+	switch {
+	case r.Episode.HasFile:
+		r.Progress = "file_present"
+	case len(r.Queue) > 0:
+		r.Progress = "queued"
+	case r.Sources["queue"] != "succeeded" || ambiguous:
+		r.Progress = "unknown"
+	default:
+		r.Progress = "not_observed"
 	}
 	if len(r.Queue) > 10 {
 		r.Queue = r.Queue[:10]

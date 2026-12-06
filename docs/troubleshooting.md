@@ -273,3 +273,15 @@ level=ERROR msg="agent error" error="model not found: ..."
 **Fix:** Use a valid model name. The default `claude-sonnet-5-5` requires access through your
 Anthropic API account. Check available models in the
 [Anthropic docs](https://docs.anthropic.com/en/docs/about-claude/models).
+
+### Chat errors while monitoring stays healthy
+
+Sonarr polling and model calls are separate dependencies. A running service and successful monitor
+polls do not establish working chat. Read the `model` section of `reel-life-outcomes` to compare
+recent model successes and failures.
+
+Chat replies distinguish credential rejection, model availability, billing, rate limits, and
+temporary failures without returning raw provider errors. Fix configuration/account problems before
+retrying. A failure after tool execution can leave completed actions behind, so check their status
+before repeating the original request. Empty model answers are failures rather than successful blank
+replies. A retired model requires a model update, not a new API key.

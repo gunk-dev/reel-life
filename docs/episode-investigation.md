@@ -31,6 +31,17 @@ profiles, removes downloads, bypasses rejections, or searches the whole season/s
 series queue entry blocks it. The chat prompt requires explicit user intent; this is not an
 autonomous policy or a separate server-side approval mechanism. Existing tool rate limits apply.
 
+After an accepted search, reel-life makes one read-only follow-up check (up to ten seconds within
+the search's existing deadline). Its progress is `file_present`, `queued`, `not_observed`, or
+`unknown`. A failed follow-up preserves the accepted command and does not invite another search. It
+does not establish that the search caused a file or queue entry to appear.
+
+Ask “Did that episode arrive?” to use `check_episode_progress` later. This reads episode state, the
+complete queue, and limited recent history without contacting indexers or changing downloads. It
+does not schedule background checks or send later notifications. `not_observed` means no current
+file/queue match was seen, not that the search failed. `file_present` is Sonarr's file flag, not
+playback verification.
+
 A returned command ID is not proof of a downloaded/imported episode. Command transport errors
 disable automatic retries because acceptance may be ambiguous. Fresh checks and command submission
 are not atomic: concurrent external activity can still race them. There is no durable idempotency

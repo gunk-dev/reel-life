@@ -77,3 +77,17 @@ the action ran. Only recorded executions whose queue entries are subsequently ab
 resolution. Absence proves neither who removed the entry nor replacement download/playback.
 Notification delivery remains best effort and can be lost across a crash after recording an outcome.
 Queue-ID reuse remains blocked, requiring operator review.
+
+## Model-call health
+
+The `model` object reports completed model SDK calls: success/failure counts, last success/failure
+timestamps, and allowlisted failure categories. Each tool round can make another model call; these
+are not counts of conversations or HTTP retry attempts. A usable model response is not proof of a
+successful media action. Empty or refused answers count as failures. Quiet periods and old ledgers
+without model events cannot establish model availability.
+
+Failure categories distinguish credentials, permission, unavailable models, billing, rate limits,
+temporary service failures, network/timeouts, cancellation, invalid requests, empty answers,
+refusals, and unknown errors. Unknown ledger categories become `unknown`. No provider message,
+request content, API key, or URL is included. Evidence-write failures are logged without failing an
+otherwise successful chat. Counts cover retained evidence rather than a rolling interval.

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/patflynn/reel-life/internal/events"
+	"github.com/patflynn/reel-life/internal/modelstatus"
 )
 
 type Operation struct {
@@ -21,6 +22,7 @@ type Operation struct {
 type Report struct {
 	ReconciliationAbsent  int            `json:"reconciliation_absent"`
 	ReconciliationPresent int            `json:"reconciliation_present"`
+	Model                 ModelHealth    `json:"model"`
 	Monitor               MonitorHealth  `json:"monitor"`
 	ToolFailureKinds      map[string]int `json:"tool_failure_kinds"`
 	FirstEventAt          *time.Time     `json:"first_event_at,omitempty"`
@@ -38,7 +40,7 @@ type Report struct {
 // Build reads a JSONL evidence ledger. Malformed lines are counted instead of
 // aborting the report so one damaged record cannot hide all later evidence.
 func Build(input io.Reader) (Report, error) {
-	report := Report{ToolFailureKinds: make(map[string]int)}
+	report := Report{Model: ModelHealth{FailureKinds: make(map[string]int)}, ToolFailureKinds: make(map[string]int)}
 	operations := make(map[string]*Operation)
 	// Polls and replayed ledger entries are observations of the same incident.
 	// Keep each outcome category independent: an escalated incident can later
@@ -80,6 +82,16 @@ func Build(input io.Reader) (Report, error) {
 			}
 		}
 		switch event.Type {
+		case "model.result":
+			if event.Outcome == "succeeded" {
+				report.Model.Succeeded++
+				latest(&report.Model.LastSucceededAt, event.Timestamp)
+			}
+			if event.Outcome == "failed" {
+				report.Model.Failed++
+				report.Model.FailureKinds[modelstatus.Normalize(event.ErrorKind)]++
+				latest(&report.Model.LastFailedAt, event.Timestamp)
+			}
 		case "remediation.reconciled":
 			if event.Outcome == "queue_absent" {
 				report.ReconciliationAbsent++

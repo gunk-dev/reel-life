@@ -11,6 +11,7 @@ import (
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 	"github.com/patflynn/reel-life/internal/agent"
+	"github.com/patflynn/reel-life/internal/modelstatus"
 )
 
 // telegramMaxMessageLength is the maximum length of a Telegram message.
@@ -232,7 +233,7 @@ func (t *Telegram) handleUpdate(ctx context.Context, update tgbotapi.Update, pro
 	response, err := processor.Process(ctx, text, history)
 	if err != nil {
 		t.logger.Error("agent processing failed", "error", err)
-		response = "Sorry, I encountered an error processing your request. Please try again."
+		response = modelstatus.Message(err)
 	}
 
 	if t.history != nil {

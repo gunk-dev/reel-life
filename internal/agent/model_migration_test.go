@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/patflynn/reel-life/internal/events"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/anthropics/anthropic-sdk-go"
@@ -54,8 +56,23 @@ func TestSonnet55PreservesThinkingAcrossToolRound(t *testing.T) {
 	defer server.Close()
 	client := anthropic.NewClient(option.WithBaseURL(server.URL), option.WithAPIKey("test"))
 	a := NewWithClient(&client, &mockSonarr{}, nil, nil, nil, nil, nil, "claude-sonnet-5-5", 4096, slog.Default(), nil)
+	ledger := events.NewFileRecorder(filepath.Join(t.TempDir(), "events.jsonl"))
+	a.SetEventRecorder(ledger)
 	got, err := a.Process(context.Background(), "Check health", nil)
 	if err != nil || got != "Health checked." || calls != 2 {
 		t.Fatalf("answer=%q calls=%d err=%v", got, calls, err)
 	}
+	count := 0
+	if err := ledger.Replay(func(e events.Event) error {
+		if e.Type == "model.result" && e.Outcome == "succeeded" {
+			count++
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if count != 2 {
+		t.Fatalf("model successes=%d", count)
+	}
+
 }

@@ -16,6 +16,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/patflynn/reel-life/internal/agent"
+	"github.com/patflynn/reel-life/internal/modelstatus"
 )
 
 // MessageProcessor handles an incoming user message and returns a text response.
@@ -148,7 +149,7 @@ func (h *WebhookHandler) handleMessage(ctx context.Context, event *Event) Respon
 	reply, err := h.processor.Process(ctx, text, history)
 	if err != nil {
 		h.logger.Error("agent processing failed", "error", err)
-		return Response{Text: "Sorry, I encountered an error processing your request. Please try again."}
+		return Response{Text: modelstatus.Message(err)}
 	}
 
 	if h.history != nil && chatKey != "" {

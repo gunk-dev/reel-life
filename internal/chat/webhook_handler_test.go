@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/patflynn/reel-life/internal/agent"
+	"github.com/patflynn/reel-life/internal/modelstatus"
 )
 
 // fakeProcessor implements MessageProcessor for testing.
@@ -152,7 +153,7 @@ func TestWebhookHandlerProcessError(t *testing.T) {
 
 	var resp Response
 	json.NewDecoder(w.Body).Decode(&resp)
-	if !strings.Contains(resp.Text, "error") {
+	if resp.Text != modelstatus.Message(proc.err) {
 		t.Errorf("expected error message, got %q", resp.Text)
 	}
 }

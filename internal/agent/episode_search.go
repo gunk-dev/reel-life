@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/patflynn/reel-life/internal/investigation"
 	"github.com/patflynn/reel-life/internal/sonarr"
 )
 
@@ -63,5 +64,16 @@ func (a *Agent) searchEpisode(ctx context.Context, input investigateEpisodeInput
 	if strings.EqualFold(cmd.Status, "failed") {
 		return errorResult("unknown", "Sonarr returned a failed search command. Check its status before retrying.", false)
 	}
-	return marshalResult(map[string]any{"command": cmd, "episode_id": input.EpisodeID, "verification": "Search request returned a command ID. Download, import, and playback are not verified."})
+	result := map[string]any{"command": cmd, "episode_id": input.EpisodeID, "verification": "Search request returned a command ID. The follow-up is a current snapshot, not proof of causation or playback. Use check_episode_progress later; do not repeat the search just because progress is not observed yet."}
+	followCtx, followCancel := context.WithTimeout(ctx, 10*time.Second)
+	defer followCancel()
+	progress, progressErr := investigation.Progress(followCtx, a.sonarr, input.SeriesID, input.EpisodeID, time.Now())
+	if progressErr != nil {
+		result["progress"] = "unknown"
+		result["follow_up_error"] = "Search returned a command ID, but the follow-up could not verify episode state. Do not resubmit automatically."
+	} else {
+		result["progress"] = progress.Progress
+		result["follow_up"] = progress
+	}
+	return marshalResult(result)
 }

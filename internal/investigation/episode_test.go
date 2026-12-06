@@ -94,3 +94,16 @@ func TestIdentityHistoryAndPartialEvidence(t *testing.T) {
 		t.Fatal("partial evidence hidden")
 	}
 }
+
+func TestProgressNeverSearchesIndexers(t *testing.T) {
+	c := fixture()
+	r, err := Progress(context.Background(), c, 1, 2, time.Now())
+	if err != nil || c.searches != 0 || r.Progress != "not_observed" || r.Sources["releases"] != "skipped" {
+		t.Fatalf("r=%+v searches=%d err=%v", r, c.searches, err)
+	}
+	c.queueErr = errors.New("offline")
+	r, err = Progress(context.Background(), c, 1, 2, time.Now())
+	if err != nil || r.Progress != "unknown" {
+		t.Fatal("failed queue read implied no progress")
+	}
+}
